@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Chatbot UI &amp; API Parallel Test Suite" parallel="classes" thread-count="2" verbose="1">
+    <test name="UI and API Tests">
+        <classes>
+            <class name="com.bythanh.tests.ChatbotTest"/>
+            <class name="com.bythanh.tests.ChatbotApiTest"/>
+        </classes>
+    </test>
+</suite>
