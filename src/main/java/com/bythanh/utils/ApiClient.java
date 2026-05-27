@@ -8,11 +8,40 @@ import io.restassured.response.Response;
 public class ApiClient {
     private static final String BASE_URL = Profile.BASE_URL;
 
+    // static {
+    //     try {
+    //         boolean hasIPv6 = false;
+    //         java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
+    //         while (interfaces.hasMoreElements()) {
+    //             java.net.NetworkInterface iface = interfaces.nextElement();
+    //             if (iface.isLoopback() || !iface.isUp()) continue;
+    //             java.util.Enumeration<java.net.InetAddress> addresses = iface.getInetAddresses();
+    //             while (addresses.hasMoreElements()) {
+    //                 java.net.InetAddress addr = addresses.nextElement();
+    //                 if (addr instanceof java.net.Inet6Address && !addr.isLinkLocalAddress() && !addr.isLoopbackAddress()) {
+    //                     hasIPv6 = true;
+    //                     break;
+    //                 }
+    //             }
+    //             if (hasIPv6) break;
+    //         }
+    //         if (hasIPv6) {
+    //             System.setProperty("java.net.preferIPv6Addresses", "true");
+    //             //System.out.println("ApiClient: IPv6 connection is supported. Forcing JVM to prefer IPv6 to bypass IPv4 rate limit.");
+    //         } else {
+    //             System.out.println("ApiClient: No global IPv6 address detected. Using IPv4.");
+    //         }
+    //     } catch (Exception e) {
+    //         System.err.println("ApiClient: Failed to check IPv6 support: " + e.getMessage());
+    //     }
+    // }
+
     public static String createThread() {
         try {
             Response response = RestAssured.given()
                     .baseUri(BASE_URL)
                     .contentType(ContentType.JSON)
+                    .body("{}")
                     .post("/api/assistants/threads");
 
             System.out.println("Create Thread Response Status: " + response.getStatusCode());
@@ -21,6 +50,12 @@ public class ApiClient {
 
             if (response.getStatusCode() == 200 || response.getStatusCode() == 201) {
                 return response.jsonPath().getString("threadId");
+            } else if (response.getStatusCode() == 500) {
+                System.err.println("=== API ERROR DETECTED ===");
+                System.err.println("The server at bythanh.com returned 500 (Internal Server Error) with body: " + body);
+                System.err.println("This is usually caused by server-side OpenAI API key issues or rate-limiting on your IP address.");
+                System.err.println("If you are running on IPv4, please try switching to a network with IPv6 support or use a VPN.");
+                System.err.println("==========================");
             }
         } catch (Exception e) {
             System.err.println("Failed to create thread via API: " + e.getMessage());

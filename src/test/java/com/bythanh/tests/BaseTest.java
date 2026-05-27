@@ -34,7 +34,7 @@ public class BaseTest {
         return driverThreadLocal.get();
     }
 
-    @BeforeMethod
+    @BeforeMethod(alwaysRun = true)
     public void setUp(java.lang.reflect.Method method) {
         WebDriverManager.chromedriver().setup();
         
